@@ -6,7 +6,7 @@ import java.io.*;
 import java.util.*;
 import java.security.SecureRandom;
 
-/** Foreground-only, transient transport diagnostic. Not an E2EE message session. */
+/** Local SAM 3.1 transport used by diagnostics and the direct messaging session. */
 public final class SamSession implements Closeable {
     private final Config config;
     private final String id = "hush" + UUID.randomUUID().toString().replace("-", "");

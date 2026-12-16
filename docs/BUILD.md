@@ -1,4 +1,4 @@
-# Build Hush v0.3.0
+# Build Hush v0.3.2
 
 Use the single-paste Termux command in the [README](../README.md#build-from-source) to clone the release tag and build the corresponding source. Toolchain: AAPT2, Java 17 source compatibility (OpenJDK 21), D8, zipalign, apksigner and API 35 android.jar. Supply a trusted API 35 `android.jar` through `ANDROID_JAR` or the SDK directory. The build prepares i2pd and writes the APK to `dist/`.
 

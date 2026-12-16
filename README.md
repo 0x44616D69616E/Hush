@@ -6,8 +6,8 @@
   <p><a href="https://github.com/0x44616D69616E/i2p-android">i2p-android</a> · <a href="https://github.com/0x44616D69616E/Hush/releases">Releases</a> · <a href="RELEASE_NOTES.md">Release notes</a></p>
   <p><a href="#getting-started">Getting started</a> · <a href="#recommended-security-settings-and-controls">Security settings</a> · <a href="#faq">FAQ</a> · <a href="#build-from-source">Build from source</a></p>
   <h2>Download</h2>
-  <p><a href="https://github.com/0x44616D69616E/Hush/releases/download/v0.3.0/Hush-v0.3.0.apk"><strong>Download Hush v0.3.0 APK</strong></a></p>
-  <p>Android 10+ · v0.3.0 · Independent application</p>
+  <p><a href="https://github.com/0x44616D69616E/Hush/releases/download/v0.3.2/Hush-v0.3.2.apk"><strong>Download Hush v0.3.2 APK</strong></a></p>
+  <p>Android 10+ · v0.3.2 · Independent application</p>
 </div>
 
 ## Overview
@@ -25,14 +25,24 @@ Hush supports verified contacts and direct text messaging over I2P, with pinned 
 
 The retention policy is fixed when a conversation is created. Create a new conversation to use a different policy. Existing conversations migrate to Off. Both-device retention is scoped to the authenticated conversation, not an unrestricted remote-delete command. Expired bodies are removed from the vault; minimal encrypted records remain to prevent replay. Android background scheduling can delay cleanup. On-read expiration on the sending device requires an authenticated read receipt. No guarantee of secure flash erasure, deletion of screenshots or enforcement against modified clients.
 
+## Background connectivity and conversation termination
+
+Connect in Chats or Network starts direct messaging in a user-started Android foreground service. In standalone mode it starts the embedded router automatically and waits for its SAM handshake before establishing the persistent messaging session. Optional transport diagnostics are foreground-only and separate from Connect. Minimizing or recreating the activity does not intentionally close the messaging session. Background connectivity is enabled by default and can be disabled in Settings. The messaging notification provides a Disconnect action; Network Disconnect also stops the standalone router. Loss of the selected router or required Umbra protection ends the session. A lost SAM session can retry up to three times on the same verified provider and port; disable this in Settings. Android can terminate the process and force-stop always ends connectivity. No boot-time reconnect or offline delivery.
+
+Standalone router startup reports data preparation, process launch and SAM handshake stages; messaging reports identity preparation and SAM session creation. Local readiness is not proof of peer reachability.
+
+**Kill chat** removes the selected conversation and all its stored message/receipt records, retains the contact and other chats, and closes Hush messaging sessions. A minimal encrypted hashed termination marker prevents incoming replays from recreating the deleted conversation ID. For shared-retention conversations, **Kill both** requests peer deletion over the pinned TLS connection when available; the compatible peer must separately enable Allow peer Kill Chat for that conversation (off by default, including existing chats). Local removal happens first; remote deletion is best effort, with no offline queue. The shared Hush session disconnects after the attempt. **Kill all chats** removes all locally known conversations and disconnects Hush without sending remote requests. The router itself remains available, and other Umbra clients are unaffected.
+
+Deletion is ordinary encrypted-vault record removal, not per-chat cryptographic erasure or a guarantee of forensic deletion. Copies already delivered, screenshots, exports and older storage snapshots may remain.
+
 ## Getting started
 
 1. Install Hush and [Umbra](https://github.com/0x44616D69616E/Umbra) from their official releases.
-2. Start Umbra with the Hush or Unified profile, then select Umbra routing in Hush and connect.
+2. Start Umbra with the Hush or Unified profile, then select Umbra routing in Hush and tap Connect. For standalone operation, explicitly select Standalone and tap Connect without starting diagnostics.
 3. Exchange contact invitations and verify fingerprints independently before sending messages.
 4. Create a conversation and choose its retention settings.
 
-Explicit embedded i2pd and external SAM routes are also supported, with different trust boundaries and without Umbra's VPN guard. No silent provider fallback. Both peers must use compatible v0.3.0 clients; older wire formats are rejected. Offline delivery, attachments and post-quantum ratcheting are not implemented in this release.
+Explicit embedded i2pd and external SAM routes are also supported, with different trust boundaries and without Umbra's VPN guard. No silent provider fallback. Both peers must use compatible clients. Upgrade both to v0.3.1 or later for authenticated Kill Chat requests; v0.3.0 does not understand the termination frame. Offline delivery, attachments and post-quantum ratcheting are not implemented in this release.
 
 See [retention](docs/RETENTION.md), [protocol](docs/PROTOCOL.md) and [security notes](docs/SECURITY.md).
 
@@ -70,6 +80,14 @@ The suite uses signature-protected status/control IPC with package, UID, signer 
 
 **Validation status:** This release has not undergone an independent security audit. Live network isolation and full device interoperability have not been independently verified. Do not rely on unvalidated protections for high-risk activity. No runtime post-quantum channel is implemented.
 
+## Verify official APKs
+
+Official APK signing certificate SHA-256:
+
+`8895bcfc9c9883ecd7d36e8b02543a87333940527baf5c3a8fee882316c80847`
+
+Use `apksigner verify --print-certs` on the downloaded APK and compare the certificate SHA-256 digest with a separately trusted fingerprint. This is the certificate digest, not the APK file hash. Self-built APKs use your own signing certificate.
+
 ## Build from source
 
 See [build documentation](docs/BUILD.md). Use a single persistent suite signing certificate for all four applications. Existing suite installations signed with that certificate can be updated without uninstalling; differently signed legacy installs require a one-time migration. Back up wanted data, and disable old VPN lockdown before uninstalling an old router. Never regenerate an existing key or publish its private material.
@@ -89,14 +107,14 @@ if [ ! -e "$D/suite.p12" ] && [ ! -e "$D/certificate.sha256" ]; then
 fi
 test -s "$D/suite.p12" && test -s "$D/certificate.sha256" || { echo "Incomplete signing identity; recover it before building."; exit 1; }
 unset SUITE_KEY_PASSWORD
-git clone --branch v0.3.0 --single-branch --depth 1 https://github.com/0x44616D69616E/Hush.git "$W/Hush"
+git clone --branch v0.3.2 --single-branch --depth 1 https://github.com/0x44616D69616E/Hush.git "$W/Hush"
 cd "$W/Hush"
 bash build-termux.sh
-cp "dist/Hush-v0.3.0.apk" /sdcard/Download/
+cp "dist/Hush-v0.3.2.apk" /sdcard/Download/
 '
 ```
 
-Expected APK: `/sdcard/Download/Hush-v0.3.0.apk` (also in the checkout’s `dist/`). Verify its signing certificate against the independently trusted suite fingerprint. See [build documentation](docs/BUILD.md) for signing and migration guidance.
+Expected APK: `/sdcard/Download/Hush-v0.3.2.apk` (also in the checkout’s `dist/`). Verify its signing certificate against the independently trusted suite fingerprint. See [build documentation](docs/BUILD.md) for signing and migration guidance.
 
 ## Part of i2p-android
 

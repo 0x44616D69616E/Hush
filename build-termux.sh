@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
-VERSION=0.3.0
+VERSION=0.3.2
 NAME="Hush-v${VERSION}"
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
 ANDROID_JAR="${ANDROID_JAR:-$SDK/platforms/android-35/android.jar}"

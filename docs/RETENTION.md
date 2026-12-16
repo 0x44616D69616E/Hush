@@ -15,8 +15,12 @@ The app rewrites its encrypted vault atomically, removing expired message bodies
 
 ## Upgrade
 
-Both devices must update to HUSH 0.3.0; wire protocol v3 deliberately rejects older message frames instead of silently dropping retention semantics. Verified contacts, keys, addresses and existing encrypted messages are retained; back up wanted data through your own approved process before upgrading. No new signing key.
+Both devices must use Hush 0.3.1 or later for peer termination; wire protocol v3 deliberately rejects older message frames instead of silently dropping retention semantics. Verified contacts, keys, addresses and existing encrypted messages are retained; back up wanted data through your own approved process before upgrading. No new signing key.
 
 ## Validation
 
 Independent device-level verification remains outstanding. Review the security model and limitations before relying on these controls.
+
+## Kill Chat
+
+Local removal atomically removes the conversation and associated message/receipt records from the vault and retains a hashed peer/conversation termination marker. A terminated ID cannot create a new conversation through replay. Local contact identity and other conversations are retained. Both-device requests require shared retention, explicit recipient-side termination consent, authentication and a compatible connected peer. Global termination is local only. Hush closes its messaging session; it does not stop Umbra. The vault still uses a single key; this is not per-conversation cryptographic erasure.
